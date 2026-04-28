@@ -456,6 +456,7 @@
     <script>
         let hpChart = null;
         let enableDefense = false;
+        let hasAskedDefense = false;
         
         // 获取DOM元素
         const calculateBtn = document.getElementById('calculateBtn');
@@ -468,19 +469,35 @@
         
         // 计算按钮点击事件
         calculateBtn.addEventListener('click', () => {
-            // 显示询问模态框
-            defenseModal.classList.add('active');
+            if (hasAskedDefense) {
+                // 已经询问过，直接计算
+                performCalculation();
+            } else {
+                // 第一次询问
+                defenseModal.classList.add('active');
+            }
         });
         
         // 启用防御力
         yesDefenseBtn.addEventListener('click', () => {
+            hasAskedDefense = true;
             enableDefense = true;
             defenseModal.classList.remove('active');
             defenseOption.classList.add('active');
+            
+            // 如果防御力输入框为空，设置默认值0
+            const defenseInput = document.getElementById('defenseReduction');
+            if (!defenseInput.value) {
+                defenseInput.value = '0';
+            }
+            
+            // 立即执行计算
+            performCalculation();
         });
         
         // 不启用防御力
         noDefenseBtn.addEventListener('click', () => {
+            hasAskedDefense = true;
             enableDefense = false;
             defenseModal.classList.remove('active');
             defenseOption.classList.remove('active');
@@ -497,7 +514,10 @@
             // 隐藏结果和防御力选项
             resultSection.classList.remove('active');
             defenseOption.classList.remove('active');
+            
+            // 重置状态
             enableDefense = false;
+            hasAskedDefense = false;
             
             // 销毁图表
             if (hpChart) {
